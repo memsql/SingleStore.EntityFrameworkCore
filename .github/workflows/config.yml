@@ -203,8 +203,26 @@ jobs:
       - name: Build
         run: dotnet build .\src\EFCore.SingleStore\EFCore.SingleStore.csproj -c Release
 
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          client-id: ${{ secrets.AZURE_CLIENT_ID }}
+          tenant-id: ${{ secrets.AZURE_TENANT_ID }}
+          subscription-id: ${{ secrets.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Sign Binaries with Artifact Signing
+        uses: Azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
+          files-folder: src/EFCore.SingleStore/bin/Release
+          files-folder-filter: EntityFrameworkCore.SingleStore.dll
+          files-folder-recurse: true
+
+      # --no-build is required: rebuilding would overwrite the signed assemblies.
       - name: Pack NuGet
-        run: dotnet pack .\src\EFCore.SingleStore\EFCore.SingleStore.csproj -c Release -o efcore_provider
+        run: dotnet pack .\src\EFCore.SingleStore\EFCore.SingleStore.csproj -c Release --no-build -o efcore_provider
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
