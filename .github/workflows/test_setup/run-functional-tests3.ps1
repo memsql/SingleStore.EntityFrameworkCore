@@ -74,6 +74,8 @@ dotnet.exe test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.I
 $TOTAL_FAILURES += ($LASTEXITCODE -ne 0)
 dotnet.exe test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.NonSharedModelBulkUpdatesSingleStoreTest.'
 $TOTAL_FAILURES += ($LASTEXITCODE -ne 0)
+dotnet.exe test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.NonSharedPrimitiveCollectionsQuerySingleStoreTest.'
+$TOTAL_FAILURES += ($LASTEXITCODE -ne 0)
 
 cd ..\..\
 

@@ -189,17 +189,24 @@ namespace EntityFrameworkCore.SingleStore.FunctionalTests.Query
             return base.Where_subquery_union_firstordefault_boolean(async);
         }
 
-        [ConditionalTheory(Skip = "MySQL does not support LIMIT with a parameterized argument, unless the statement was prepared. The argument needs to be a numeric constant.")]
+        // The query orders by Rank only, which has duplicate values. SingleStore returns tied rows in arbitrary order on distributed
+        // tables, so we only assert the result set, not its order.
         public override Task Take_without_orderby_followed_by_orderBy_is_pushed_down1(bool async)
-        {
-            return base.Take_without_orderby_followed_by_orderBy_is_pushed_down1(async);
-        }
+            => AssertQuery(
+                async,
+                ss => from g in ss.Set<Gear>().Where(g => !g.HasSoulPatch).Take(999).OrderBy(g => g.FullName)
+                      orderby g.Rank
+                      select g.FullName);
 
-        [ConditionalTheory(Skip = "MySQL does not support LIMIT with a parameterized argument, unless the statement was prepared. The argument needs to be a numeric constant.")]
+        // The query orders by Rank only, which has duplicate values. SingleStore returns tied rows in arbitrary order on distributed
+        // tables, so we only assert the result set, not its order.
         public override Task Take_without_orderby_followed_by_orderBy_is_pushed_down2(bool async)
-        {
-            return base.Take_without_orderby_followed_by_orderBy_is_pushed_down2(async);
-        }
+            => AssertQuery(
+                async,
+                ss => from g in ss.Set<Gear>().Where(g => !g.HasSoulPatch).Take(999)
+                      orderby g.FullName
+                      orderby g.Rank
+                      select g.FullName);
 
         [SupportedServerVersionCondition("8.0.22-mysql")]
         public override Task Subquery_projecting_nullable_scalar_contains_nullable_value_needs_null_expansion(bool async)

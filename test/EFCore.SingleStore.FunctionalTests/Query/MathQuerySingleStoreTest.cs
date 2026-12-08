@@ -116,7 +116,7 @@ LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_cast_decimal2_constants()
     {
         using var context = CreateContext();
@@ -129,17 +129,18 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT CAST(5 / 2 AS numeric)
-FROM "Dummy" AS d
+SELECT CAST((5) DIV (2) AS decimal(65,30))
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }
 
-    [ConditionalFact]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_parameters()
     {
         using var context = CreateContext();
 
+        // Until PLAT-8271 is fixed, this only passes by coincidence: The server returns 2.5, which gets rounded to 2 when read as int.
         var result = context.Set<Dummy>()
             .Select(d => d.IntLeftOperand / d.IntRightOperand)
             .Single();
@@ -148,7 +149,7 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT `d`.`IntLeftOperand` / `d`.`IntRightOperand`
+SELECT (`d`.`IntLeftOperand`) DIV (`d`.`IntRightOperand`)
 FROM `Dummy` AS `d`
 LIMIT 2
 """);
@@ -173,7 +174,7 @@ LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_cast_decimal2_parameters()
     {
         using var context = CreateContext();
@@ -186,8 +187,8 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT CAST(d."IntLeftOperand" / d."IntRightOperand" AS numeric)
-FROM "Dummy" AS d
+SELECT CAST((`d`.`IntLeftOperand`) DIV (`d`.`IntRightOperand`) AS decimal(65,30))
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }
@@ -212,7 +213,7 @@ LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_then_multiply_constants()
     {
         using var context = CreateContext();
@@ -226,8 +227,8 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT (5 / 2) * 2
-FROM "Dummy" AS d
+SELECT (5) DIV (2) * 2
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }
@@ -292,7 +293,7 @@ LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_then_multiply_cast_decimal2_constants()
     {
         using var context = CreateContext();
@@ -306,13 +307,13 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT CAST((5 / 2) * 2 AS numeric)
-FROM "Dummy" AS d
+SELECT CAST((5) DIV (2) * 2 AS decimal(65,30))
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_then_multiply_parameters()
     {
         using var context = CreateContext();
@@ -326,8 +327,8 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT (d."IntLeftOperand" / d."IntRightOperand") * d."IntRightOperand"
-FROM "Dummy" AS d
+SELECT (`d`.`IntLeftOperand`) DIV (`d`.`IntRightOperand`) * `d`.`IntRightOperand`
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }
@@ -352,7 +353,7 @@ LIMIT 2
 """);
     }
 
-    [ConditionalFact(Skip = "The provider translates C# int / int to SQL `/`, which SingleStore evaluates as decimal division (5 / 2 = 2.5), not integer division.")]
+    [ConditionalFact(Skip = "TODO: PLAT-8271 (C# int / int is translated to SQL `/`, which SingleStore evaluates as decimal division, instead of `DIV`)")]
     public virtual void Divide_integer_by_integer_then_multiply_cast_decimal2_parameters()
     {
         using var context = CreateContext();
@@ -366,8 +367,8 @@ LIMIT 2
 
         AssertSql(
 """
-SELECT CAST((d."IntLeftOperand" / d."IntRightOperand") * d."IntRightOperand" AS numeric)
-FROM "Dummy" AS d
+SELECT CAST((`d`.`IntLeftOperand`) DIV (`d`.`IntRightOperand`) * `d`.`IntRightOperand` AS decimal(65,30))
+FROM `Dummy` AS `d`
 LIMIT 2
 """);
     }

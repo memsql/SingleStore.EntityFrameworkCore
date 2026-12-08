@@ -52,6 +52,8 @@ dotnet test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.Entit
 ((TOTAL_FAILURES += $? != 0))
 dotnet test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.NonSharedModelUpdatesSingleStoreTest.'
 ((TOTAL_FAILURES += $? != 0))
+dotnet test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.NonSharedPrimitiveCollectionsQuerySingleStoreTest.'
+((TOTAL_FAILURES += $? != 0))
 dotnet test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.DesignTimeSingleStoreTest.'
 ((TOTAL_FAILURES += $? != 0))
 dotnet test -f net10.0 -c Release --no-build --filter 'FullyQualifiedName~.DefaultValuesTest.'

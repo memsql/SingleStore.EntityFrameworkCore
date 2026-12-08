@@ -117,7 +117,7 @@ namespace QueryBaselineUpdater
 
             if (notFoundFiles.Any())
             {
-                Console.WriteLine("The following files where not found:");
+                Console.WriteLine("The following files were not found:");
                 Console.WriteLine();
 
                 foreach (var filePath in notFoundFiles)

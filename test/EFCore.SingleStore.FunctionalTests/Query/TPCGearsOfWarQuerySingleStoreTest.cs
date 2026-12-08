@@ -3729,81 +3729,92 @@ ORDER BY `u0`.`Rank`
 """);
     }
 
-    [ConditionalTheory(Skip = "MySQL does not support LIMIT with a parameterized argument, unless the statement was prepared. The argument needs to be a numeric constant.")]
+    // The query orders by Rank only, which has duplicate values. SingleStore returns tied rows in arbitrary order on distributed
+    // tables, so we only assert the result set, not its order.
     public override async Task Take_without_orderby_followed_by_orderBy_is_pushed_down1(bool async)
     {
-        await base.Take_without_orderby_followed_by_orderBy_is_pushed_down1(async);
+        await AssertQuery(
+            async,
+            ss => from g in ss.Set<Gear>().Where(g => !g.HasSoulPatch).Take(999).OrderBy(g => g.FullName)
+                  orderby g.Rank
+                  select g.FullName);
 
         AssertSql(
 """
-@__p_0='999'
+@p='999'
 
-SELECT `t0`.`FullName`
+SELECT `u0`.`FullName`
 FROM (
-    SELECT `t`.`FullName`, `t`.`Rank`
+    SELECT `u`.`FullName`, `u`.`Rank`
     FROM (
         SELECT `g`.`FullName`, `g`.`HasSoulPatch`, `g`.`Rank`
         FROM `Gears` AS `g`
         UNION ALL
         SELECT `o`.`FullName`, `o`.`HasSoulPatch`, `o`.`Rank`
         FROM `Officers` AS `o`
-    ) AS `t`
-    WHERE `t`.`HasSoulPatch` = FALSE
-    LIMIT @__p_0
-) AS `t0`
-ORDER BY `t0`.`Rank`
+    ) AS `u`
+    WHERE `u`.`HasSoulPatch` = FALSE
+    LIMIT @p
+) AS `u0`
+ORDER BY `u0`.`Rank`
 """);
     }
 
-    [ConditionalTheory(Skip = "MySQL does not support LIMIT with a parameterized argument, unless the statement was prepared. The argument needs to be a numeric constant.")]
+    // The query orders by Rank only, which has duplicate values. SingleStore returns tied rows in arbitrary order on distributed
+    // tables, so we only assert the result set, not its order.
     public override async Task Take_without_orderby_followed_by_orderBy_is_pushed_down2(bool async)
     {
-        await base.Take_without_orderby_followed_by_orderBy_is_pushed_down2(async);
+        await AssertQuery(
+            async,
+            ss => from g in ss.Set<Gear>().Where(g => !g.HasSoulPatch).Take(999)
+                  orderby g.FullName
+                  orderby g.Rank
+                  select g.FullName);
 
         AssertSql(
 """
-@__p_0='999'
+@p='999'
 
-SELECT `t0`.`FullName`
+SELECT `u0`.`FullName`
 FROM (
-    SELECT `t`.`FullName`, `t`.`Rank`
+    SELECT `u`.`FullName`, `u`.`Rank`
     FROM (
         SELECT `g`.`FullName`, `g`.`HasSoulPatch`, `g`.`Rank`
         FROM `Gears` AS `g`
         UNION ALL
         SELECT `o`.`FullName`, `o`.`HasSoulPatch`, `o`.`Rank`
         FROM `Officers` AS `o`
-    ) AS `t`
-    WHERE `t`.`HasSoulPatch` = FALSE
-    LIMIT @__p_0
-) AS `t0`
-ORDER BY `t0`.`Rank`
+    ) AS `u`
+    WHERE `u`.`HasSoulPatch` = FALSE
+    LIMIT @p
+) AS `u0`
+ORDER BY `u0`.`Rank`
 """);
     }
 
-    [ConditionalTheory(Skip = "MySQL does not support LIMIT with a parameterized argument, unless the statement was prepared. The argument needs to be a numeric constant.")]
+    [ConditionalTheory]
     public override async Task Take_without_orderby_followed_by_orderBy_is_pushed_down3(bool async)
     {
         await base.Take_without_orderby_followed_by_orderBy_is_pushed_down3(async);
 
         AssertSql(
 """
-@__p_0='999'
+@p='999'
 
-SELECT `t0`.`FullName`
+SELECT `u0`.`FullName`
 FROM (
-    SELECT `t`.`FullName`, `t`.`Rank`
+    SELECT `u`.`FullName`, `u`.`Rank`
     FROM (
         SELECT `g`.`FullName`, `g`.`HasSoulPatch`, `g`.`Rank`
         FROM `Gears` AS `g`
         UNION ALL
         SELECT `o`.`FullName`, `o`.`HasSoulPatch`, `o`.`Rank`
         FROM `Officers` AS `o`
-    ) AS `t`
-    WHERE `t`.`HasSoulPatch` = FALSE
-    LIMIT @__p_0
-) AS `t0`
-ORDER BY `t0`.`FullName`, `t0`.`Rank`
+    ) AS `u`
+    WHERE `u`.`HasSoulPatch` = FALSE
+    LIMIT @p
+) AS `u0`
+ORDER BY `u0`.`FullName`, `u0`.`Rank`
 """);
     }
 
@@ -11643,7 +11654,7 @@ ORDER BY `u`.`Nickname`, `u`.`SquadId`
         AssertSql();
     }
 
-    [ConditionalTheory(Skip = "Another LATERAL JOIN bug in MySQL. Grouping leads to unexpected result set.")]
+    [ConditionalTheory(Skip = "Another LATERAL JOIN bug in SingleStore. Grouping leads to unexpected result set.")]
     public override async Task
         Correlated_collection_with_groupby_with_complex_grouping_key_not_projecting_identifier_column_with_group_aggregate_in_final_projection(
             bool async)

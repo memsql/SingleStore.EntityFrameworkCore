@@ -102,6 +102,8 @@ public class SingleStoreQueryableMethodTranslatingExpressionVisitor : Relational
         }
 
         // FirstOrDefault() always applies a limit of 1.
+        // Note: A pushdown here moves the predicate into a subquery, so the base implementation may log a spurious
+        // FirstWithoutOrderByAndFilterWarning for e.g. `.Where(p).Take(@n).FirstOrDefault()`. This only affects logging.
         PushdownLimitIfLeastWouldBeGenerated(
             (SelectExpression)source.QueryExpression,
             TranslateExpression(Expression.Constant(1)));
