@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -13,6 +14,11 @@ namespace EntityFrameworkCore.SingleStore.FunctionalTests.Query;
 
 public class NonSharedPrimitiveCollectionsQuerySingleStoreTest : NonSharedPrimitiveCollectionsQueryRelationalTestBase
 {
+    public NonSharedPrimitiveCollectionsQuerySingleStoreTest(NonSharedFixture fixture)
+        : base(fixture)
+    {
+    }
+
     #region Support for specific element types
 
     public override async Task Array_of_string()
@@ -424,7 +430,7 @@ LIMIT 2
         else
         {
             AssertSql(
-                """
+"""
                 SELECT `t`.`Id`, `t`.`Ints`, `t`.`PropertyWithValueConverter`
                 FROM `TestEntity` AS `t`
                 WHERE (
@@ -479,24 +485,81 @@ LIMIT 2
 
     #endregion Type mapping inference
 
-    public override async Task Parameter_collection_Count_with_column_predicate_with_default_constants()
+    public override async Task Parameter_collection_Count_with_column_predicate_with_default_mode(ParameterTranslationMode mode)
     {
-        await base.Parameter_collection_Count_with_column_predicate_with_default_constants();
+        await base.Parameter_collection_Count_with_column_predicate_with_default_mode(mode);
 
-        AssertSql(
-$"""
+        switch (mode)
+        {
+            case ParameterTranslationMode.MultipleParameters:
+                AssertSql(
+"""
+@ids1='2'
+@ids2='999'
+
 SELECT `t`.`Id`
 FROM `TestEntity` AS `t`
 WHERE (
     SELECT COUNT(*)
-    FROM (SELECT 2 AS `Value` UNION ALL VALUES {(AppConfig.ServerVersion.Supports.ValuesWithRows ? "ROW" : string.Empty)}(999)) AS `i`
+    FROM (SELECT @ids1 AS `Value` UNION ALL SELECT @ids2) AS `i`
     WHERE `i`.`Value` > `t`.`Id`) = 1
 """);
+                break;
+            case ParameterTranslationMode.Constant:
+                AssertSql(
+"""
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE (
+    SELECT COUNT(*)
+    FROM (SELECT CAST(2 AS signed) AS `Value` UNION ALL SELECT 999) AS `i`
+    WHERE `i`.`Value` > `t`.`Id`) = 1
+""");
+                break;
+            case ParameterTranslationMode.Parameter:
+                AssertSql("");
+                break;
+            default:
+                throw new NotImplementedException();
+        }
     }
 
-    public override async Task Parameter_collection_of_ints_Contains_int_with_default_constants()
+    public override async Task Parameter_collection_Contains_with_default_mode(ParameterTranslationMode mode)
     {
-        await base.Parameter_collection_of_ints_Contains_int_with_default_constants();
+        await base.Parameter_collection_Contains_with_default_mode(mode);
+
+        switch (mode)
+        {
+            case ParameterTranslationMode.MultipleParameters:
+                AssertSql(
+"""
+@ints1='2'
+@ints2='999'
+
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` IN (@ints1, @ints2)
+""");
+                break;
+            case ParameterTranslationMode.Constant:
+                AssertSql(
+"""
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` IN (2, 999)
+""");
+                break;
+            case ParameterTranslationMode.Parameter:
+                AssertSql("");
+                break;
+            default:
+                throw new NotImplementedException();
+        }
+    }
+
+    public override async Task Parameter_collection_Contains_with_default_mode_EF_Constant(ParameterTranslationMode mode)
+    {
+        await base.Parameter_collection_Contains_with_default_mode_EF_Constant(mode);
 
         AssertSql(
 """
@@ -506,52 +569,116 @@ WHERE `t`.`Id` IN (2, 999)
 """);
     }
 
-    public override async Task Parameter_collection_Count_with_column_predicate_with_default_constants_EF_Parameter()
+    public override async Task Parameter_collection_Contains_with_default_mode_EF_Parameter(ParameterTranslationMode mode)
     {
-        await base.Parameter_collection_Count_with_column_predicate_with_default_constants_EF_Parameter();
+        await base.Parameter_collection_Contains_with_default_mode_EF_Parameter(mode);
 
         AssertSql();
     }
 
-    public override async Task Parameter_collection_of_ints_Contains_int_with_default_constants_EF_Parameter()
+    public override async Task Parameter_collection_Contains_with_default_mode_EF_MultipleParameters(ParameterTranslationMode mode)
     {
-        await base.Parameter_collection_of_ints_Contains_int_with_default_constants_EF_Parameter();
-
-        AssertSql();
-    }
-
-    public override async Task Parameter_collection_Count_with_column_predicate_with_default_parameters()
-    {
-        await base.Parameter_collection_Count_with_column_predicate_with_default_parameters();
-
-        AssertSql();
-    }
-
-    public override async Task Parameter_collection_of_ints_Contains_int_with_default_parameters()
-    {
-        await base.Parameter_collection_of_ints_Contains_int_with_default_parameters();
-
-        AssertSql();
-    }
-
-    public override async Task Parameter_collection_Count_with_column_predicate_with_default_parameters_EF_Constant()
-    {
-        await base.Parameter_collection_Count_with_column_predicate_with_default_parameters_EF_Constant();
+        await base.Parameter_collection_Contains_with_default_mode_EF_MultipleParameters(mode);
 
         AssertSql(
-$"""
+"""
+@ints1='2'
+@ints2='999'
+
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` IN (@ints1, @ints2)
+""");
+    }
+
+    public override async Task Parameter_collection_Count_with_column_predicate_with_default_mode_EF_Constant(ParameterTranslationMode mode)
+    {
+        await base.Parameter_collection_Count_with_column_predicate_with_default_mode_EF_Constant(mode);
+
+        AssertSql(
+"""
 SELECT `t`.`Id`
 FROM `TestEntity` AS `t`
 WHERE (
     SELECT COUNT(*)
-    FROM (SELECT 2 AS `Value` UNION ALL VALUES {(AppConfig.ServerVersion.Supports.ValuesWithRows ? "ROW" : string.Empty)}(999)) AS `i`
+    FROM (SELECT CAST(2 AS signed) AS `Value` UNION ALL SELECT 999) AS `i`
     WHERE `i`.`Value` > `t`.`Id`) = 1
 """);
     }
 
-    public override async Task Parameter_collection_of_ints_Contains_int_with_default_parameters_EF_Constant()
+    public override async Task Parameter_collection_Count_with_column_predicate_with_default_mode_EF_Parameter(ParameterTranslationMode mode)
     {
-        await base.Parameter_collection_of_ints_Contains_int_with_default_parameters_EF_Constant();
+        await base.Parameter_collection_Count_with_column_predicate_with_default_mode_EF_Parameter(mode);
+
+        AssertSql();
+    }
+
+    public override async Task Parameter_collection_Count_with_column_predicate_with_default_mode_EF_MultipleParameters(ParameterTranslationMode mode)
+    {
+        await base.Parameter_collection_Count_with_column_predicate_with_default_mode_EF_MultipleParameters(mode);
+
+        AssertSql(
+"""
+@ids1='2'
+@ids2='999'
+
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE (
+    SELECT COUNT(*)
+    FROM (SELECT @ids1 AS `Value` UNION ALL SELECT @ids2) AS `i`
+    WHERE `i`.`Value` > `t`.`Id`) = 1
+""");
+    }
+
+    public override async Task Parameter_collection_Contains_parameter_bucketization()
+    {
+        await base.Parameter_collection_Contains_parameter_bucketization();
+
+        AssertSql(
+"""
+@ints1='2'
+@ints2='999'
+@ints3='2'
+@ints4='2'
+@ints5='2'
+@ints6='2'
+@ints7='2'
+@ints8='2'
+@ints9='2'
+@ints10='2'
+@ints11='2'
+@ints12='2'
+@ints13='2'
+@ints14='2'
+@ints15='2'
+@ints16='2'
+@ints17='2'
+@ints18='2'
+@ints19='2'
+@ints20='2'
+
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` IN (@ints1, @ints2, @ints3, @ints4, @ints5, @ints6, @ints7, @ints8, @ints9, @ints10, @ints11, @ints12, @ints13, @ints14, @ints15, @ints16, @ints17, @ints18, @ints19, @ints20)
+""");
+    }
+
+    #region Provider default parameterized collection mode
+
+    // The test store overrides the parameterized collection mode for all tests (see SingleStoreTestStore.AddOptions()), so the
+    // following tests explicitly apply the mode that a plain UseSingleStore() call configures, which is what users actually get.
+
+    [ConditionalFact]
+    public virtual async Task Parameter_collection_Contains_with_provider_default_mode()
+    {
+        var contextFactory = await InitializeWithProviderDefaultModeAsync(1, 2, 100);
+        await using var context = contextFactory.CreateContext();
+
+        var ids = new[] { 2, 999 };
+        var result = await context.Set<TestEntity>().Where(e => ids.Contains(e.Id)).Select(e => e.Id).ToListAsync();
+
+        Assert.Equivalent(new[] { 2 }, result);
 
         AssertSql(
 """
@@ -560,6 +687,77 @@ FROM `TestEntity` AS `t`
 WHERE `t`.`Id` IN (2, 999)
 """);
     }
+
+    [ConditionalFact]
+    public virtual async Task Parameter_collection_not_Contains_with_provider_default_mode()
+    {
+        var contextFactory = await InitializeWithProviderDefaultModeAsync(1, 2, 100);
+        await using var context = contextFactory.CreateContext();
+
+        var ids = new[] { 2, 999 };
+        var result = await context.Set<TestEntity>().Where(e => !ids.Contains(e.Id)).Select(e => e.Id).ToListAsync();
+
+        Assert.Equivalent(new[] { 1, 100 }, result);
+
+        AssertSql(
+"""
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` NOT IN (2, 999)
+""");
+    }
+
+    [ConditionalFact]
+    public virtual async Task Parameter_collection_empty_Contains_with_provider_default_mode()
+    {
+        var contextFactory = await InitializeWithProviderDefaultModeAsync(1, 2, 100);
+        await using var context = contextFactory.CreateContext();
+
+        var ids = Array.Empty<int>();
+        var result = await context.Set<TestEntity>().Where(e => ids.Contains(e.Id)).Select(e => e.Id).ToListAsync();
+
+        Assert.Empty(result);
+
+        AssertSql(
+"""
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE FALSE
+""");
+    }
+
+    [ConditionalFact]
+    public virtual async Task Parameter_collection_with_null_Contains_with_provider_default_mode()
+    {
+        var contextFactory = await InitializeWithProviderDefaultModeAsync(1, 2, 100);
+        await using var context = contextFactory.CreateContext();
+
+        var ids = new int?[] { 2, null };
+        var result = await context.Set<TestEntity>().Where(e => ids.Contains(e.Id)).Select(e => e.Id).ToListAsync();
+
+        Assert.Equivalent(new[] { 2 }, result);
+
+        AssertSql(
+"""
+SELECT `t`.`Id`
+FROM `TestEntity` AS `t`
+WHERE `t`.`Id` = 2
+""");
+    }
+
+    private Task<ContextFactory<TestContext>> InitializeWithProviderDefaultModeAsync(params int[] ids)
+        => InitializeAsync<TestContext>(
+            onConfiguring: b => SetParameterizedCollectionMode(b, GetProviderDefaultParameterizedCollectionMode()),
+            seed: context =>
+            {
+                context.AddRange(ids.Select(id => new TestEntity { Id = id }));
+                return context.SaveChangesAsync();
+            });
+
+    private static ParameterTranslationMode GetProviderDefaultParameterizedCollectionMode()
+        => RelationalOptionsExtension.Extract(new DbContextOptionsBuilder().UseSingleStore().Options).ParameterizedCollectionMode;
+
+    #endregion Provider default parameterized collection mode
 
     public override async Task Project_collection_from_entity_type_with_owned()
     {
@@ -576,16 +774,11 @@ FROM `TestEntityWithOwned` AS `t`
     public virtual void Check_all_tests_overridden()
         => SingleStoreTestHelpers.AssertAllMethodsOverridden(GetType());
 
-    protected override DbContextOptionsBuilder SetTranslateParameterizedCollectionsToConstants(DbContextOptionsBuilder optionsBuilder)
+    protected override DbContextOptionsBuilder SetParameterizedCollectionMode(
+        DbContextOptionsBuilder optionsBuilder,
+        ParameterTranslationMode parameterizedCollectionMode)
     {
-        new SingleStoreDbContextOptionsBuilder(optionsBuilder).TranslateParameterizedCollectionsToConstants();
-
-        return optionsBuilder;
-    }
-
-    protected override DbContextOptionsBuilder SetTranslateParameterizedCollectionsToParameters(DbContextOptionsBuilder optionsBuilder)
-    {
-        new SingleStoreDbContextOptionsBuilder(optionsBuilder).TranslateParameterizedCollectionsToParameters();
+        new SingleStoreDbContextOptionsBuilder(optionsBuilder).UseParameterizedCollectionMode(parameterizedCollectionMode);
 
         return optionsBuilder;
     }
