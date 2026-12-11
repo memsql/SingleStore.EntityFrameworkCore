@@ -6,12 +6,13 @@
 
 Milestone | Status               | Release Date
 ----------|----------------------|-------------
-9.0.0| released             | April 2026
-8.0.3| released             | February 2026
-8.0.0| released             | July 2025
-7.0.1| released             | March 2025
-7.0.0| released             | November 2024
-6.0.2| general availability | April 2024
+10.0.0| released             | December 2026
+ 9.0.0| released             | April 2026
+ 8.0.3| released             | February 2026
+ 8.0.0| released             | July 2025
+ 7.0.1| released             | March 2025
+ 7.0.0| released             | November 2024
+ 6.0.2| general availability | April 2024
 ## Getting Started
 
 ### 1. Project Configuration
@@ -19,7 +20,7 @@ Milestone | Status               | Release Date
 Ensure that your `.csproj` file contains the following reference:
 
 ```xml
-<PackageReference Include="EntityFrameworkCore.SingleStore" Version="9.0.0" />
+<PackageReference Include="EntityFrameworkCore.SingleStore" Version="10.0.0" />
 ```
 
 ### 2. Services Configuration
