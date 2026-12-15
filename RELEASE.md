@@ -72,6 +72,7 @@ After each release, add a row for the new version rather than copying an older r
 
 | Driver Version | Release date | Supported engine versions | EF Core version    |
 | -------------- | ------------ | ------------------------- | ------------------ |
+| 10.0.0         | 2026-12-11   | 9.0, 10.0                 | [10.0.0, 10.0.999] |
 | 9.0.0          | 2026-04-21   | 8.7, 8.9, 9.0, 9.1 RC     | [9.0.0, 9.0.999]   |
 | 8.0.3          | 2026-02-02   | 8.7, 8.9, 9.0             | [8.0.13, 8.0.999]  |
 | 8.0.0          | 2025-07-22   | 8.5, 8.7                  | [8.0.0, 8.0.999]   |
