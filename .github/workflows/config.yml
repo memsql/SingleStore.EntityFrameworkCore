@@ -201,6 +201,10 @@ jobs:
         with:
           dotnet-version: ${{ env.DOTNET_VERSION }}
 
+      - name: Set version
+        shell: bash
+        run: echo "RELEASE_VERSION=${GITHUB_REF_NAME#v}" >> $GITHUB_ENV
+
       - name: Build
         run: dotnet build .\src\EFCore.SingleStore\EFCore.SingleStore.csproj -c Release
 
@@ -241,8 +245,8 @@ jobs:
       # Push the package
       - name: NuGet push
         run: >
-          dotnet nuget push "efcore_provider/*.nupkg"
-          --api-key ${{steps.login.outputs.NUGET_API_KEY}}
+          dotnet nuget push "efcore_provider/EntityFrameworkCore.SingleStore.${{ env.RELEASE_VERSION }}.nupkg"
+          --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           --source https://api.nuget.org/v3/index.json
 
       - name: Create draft GitHub Release
