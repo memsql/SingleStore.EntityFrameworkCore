@@ -245,7 +245,7 @@ jobs:
       # Push the package
       - name: NuGet push
         run: >
-          dotnet nuget push "efcore_provider/EntityFrameworkCore.SingleStore.${{ env.RELEASE_VERSION }}.nupkg"
+          dotnet nuget push "efcore_provider/EntityFrameworkCore.SingleStore.${env:RELEASE_VERSION}.nupkg"
           --api-key ${{ steps.login.outputs.NUGET_API_KEY }}
           --source https://api.nuget.org/v3/index.json
 
